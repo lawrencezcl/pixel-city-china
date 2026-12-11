@@ -124,8 +124,29 @@
         animFrame: 0,
         animTimer: 0,
         flashTimer: 0,
+        navActive: false,
+        navX: 0,
+        navY: 0,
+        navLandmark: null,
+        navStuckTimer: 0,
+        spawnCueTimer: 7.0,
         _traits: null,
+        setNavTarget(tx, ty, landmark) {
+          this.navActive = true;
+          this.navX = tx;
+          this.navY = ty;
+          this.navLandmark = landmark || null;
+          this.navStuckTimer = 0;
+        },
+        clearNav() {
+          this.navActive = false;
+          this.navLandmark = null;
+          this.navStuckTimer = 0;
+        },
         update(dt, elapsed) {
+          if (this.spawnCueTimer > 0) {
+            this.spawnCueTimer = Math.max(0, this.spawnCueTimer - dt);
+          }
           const traits = this._traits;
           if (traits) {
             for (let i = 0; i < traits.length; i++) {
@@ -133,21 +154,69 @@
             }
           }
           if (DialogueSystem.active) {
+            this.clearNav();
             this.animFrame = 0;
             this.yBase = this.y;
             return;
           }
           const mv = InputManager.getMoveVector(MathUtils._vecA);
-          const moving = mv.x !== 0 || mv.y !== 0;
+          const manualMoving = mv.x !== 0 || mv.y !== 0;
           const sprinting = InputManager.isSprinting();
           const scale = EntityFactory.getPerspectiveScale(this.y);
-          const speed = (sprinting ? this.sprintSpeed : this.walkSpeed) * scale;
+          let moving = false;
+          let sprintMul = sprinting ? 1.45 : 1;
 
-          if (moving) {
+          if (manualMoving) {
+            this.clearNav();
+            const speed = (sprinting ? this.sprintSpeed : this.walkSpeed) * scale;
             this.dir = EntityFactory.pickFacing(mv.x, mv.y, this.dir);
             CollisionSystem.moveWithSlide(this, mv.x * speed * dt, mv.y * speed * dt);
+            moving = true;
+          } else if (this.navActive) {
+            const lm = this.navLandmark;
+            if (lm && MathUtils.distSq(this.x, this.y, lm.x, lm.y) <= (lm.radius * lm.radius)) {
+              this.dir = EntityFactory.pickFacing(lm.x - this.x, lm.y - this.y, this.dir);
+              this.clearNav();
+              DialogueSystem.open(lm);
+            } else {
+              const dx = this.navX - this.x;
+              const dy = this.navY - this.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist <= 4.5) {
+                if (lm) {
+                  this.dir = EntityFactory.pickFacing(lm.x - this.x, lm.y - this.y, this.dir);
+                  this.clearNav();
+                  DialogueSystem.open(lm);
+                } else {
+                  this.clearNav();
+                }
+              } else {
+                const fastAuto = sprinting || dist > 260;
+                const autoSpeed = (fastAuto ? this.sprintSpeed * 0.92 : this.walkSpeed * 1.18) * scale;
+                const step = Math.min(dist, autoSpeed * dt);
+                const prevX = this.x;
+                const prevY = this.y;
+                this.dir = EntityFactory.pickFacing(dx, dy, this.dir);
+                CollisionSystem.moveWithSlide(this, (dx / dist) * step, (dy / dist) * step);
+                const movedDist = Math.hypot(this.x - prevX, this.y - prevY);
+                if (movedDist < step * 0.2) {
+                  this.navStuckTimer += dt;
+                  if (this.navStuckTimer > 0.32) {
+                    if (lm && MathUtils.distSq(this.x, this.y, lm.x, lm.y) <= Math.pow(lm.radius + 32, 2)) {
+                      this.dir = EntityFactory.pickFacing(lm.x - this.x, lm.y - this.y, this.dir);
+                      DialogueSystem.open(lm);
+                    }
+                    this.clearNav();
+                  }
+                } else {
+                  this.navStuckTimer = 0;
+                }
+                moving = movedDist > 0.05;
+                sprintMul = fastAuto ? 1.32 : 1.12;
+              }
+            }
           }
-          EntityFactory.updateCharacterAnim(this, moving, dt, sprinting ? 1.45 : 1);
+          EntityFactory.updateCharacterAnim(this, moving, dt, sprintMul);
           this.yBase = this.y;
         },
         render(ctx) {

@@ -4,23 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Pixel City — Interactive 16-Bit World Cities</title>
-  <meta name="description" content="Explore iconic world cities rendered in living 16-bit procedural pixel art — including Seoul and Napoli.">
+  <meta name="description" content="Explore China's Top 5 Mega-Cities (Shanghai, Beijing, Shenzhen, Guangzhou, Chongqing) and world landmarks in living 16-bit procedural pixel art.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pixel City — Interactive 16-Bit World Cities">
-  <meta property="og:description" content="Explore living 16-bit procedural pixel art cities in your browser, including panoramic Seoul and Napoli.">
-  <meta property="og:image" content="assets/seoul/pixel-city-seoul.png">
+  <meta property="og:description" content="Explore China's Top 5 Mega-Cities (Shanghai, Beijing, Shenzhen, Guangzhou, Chongqing) and iconic world cities in 16-bit procedural Canvas.">
+  <meta property="og:image" content="assets/shanghai/pixel-city-shanghai.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="engine/style.css?v=1.0.0">
+  <script>if (window.self !== window.top) document.documentElement.classList.add('in-iframe');</script>
+  <link rel="stylesheet" href="engine/style.css?v=1.1.0">
 </head>
 <body>
   <div id="game-shell" class="game-shell">
     <!-- External Top HUD Bar (User-Facing, Multi-City Ready) -->
     <header id="top-hud-bar" class="top-hud-bar">
       <div class="hud-top-left hud-hideable">
+        <button id="btn-city-prev" class="pixel-btn city-step-btn" type="button" title="Previous city" aria-label="Previous city">&#9664;</button>
         <div id="hud-city-wrap" class="hud-city-wrap">
           <span class="hud-brand-mark" aria-hidden="true"></span>
           <select id="hud-city-select" class="hud-city-select" aria-label="Select city"></select>
+        </div>
+        <button id="btn-city-next" class="pixel-btn city-step-btn" type="button" title="Next city" aria-label="Next city">&#9654;</button>
+        <div class="hud-panel zone-panel" title="Current district">
+          <span class="hud-dot" aria-hidden="true"></span>
+          <span id="hud-zone-name">Shanghai</span>
         </div>
       </div>
 
@@ -58,25 +65,29 @@
       </h1>
 
       <div class="hud-top-right">
-        <button id="btn-guide" class="pixel-btn hud-hideable" type="button" title="Show or hide controls guide">GUIDE</button>
+        <button id="btn-zoom" class="pixel-btn hud-hideable" type="button" title="Cycle camera zoom (Z)">ZOOM 1X</button>
+        <button id="btn-guide" class="pixel-btn hud-hideable is-active" type="button" title="Show or hide controls guide & pins">GUIDE</button>
         <button id="btn-hide-ui" class="pixel-btn btn-hide-ui" type="button" title="Hide or show HUD (H)">HIDE</button>
       </div>
     </header>
 
     <!-- Main Unobstructed Pixel Canvas Viewport -->
     <div id="viewport-frame" class="viewport-frame">
-      <canvas id="game-canvas" aria-label="Pixel City interactive world"></canvas>
+      <canvas id="game-canvas" tabindex="0" aria-label="Pixel City interactive world"></canvas>
+      <div id="landmark-tooltip" class="hud-panel landmark-tooltip hidden" aria-hidden="true"></div>
 
       <!-- Bottom-Left Key Hints (toggled via GUIDE button) -->
-      <div id="hud-hints" class="hud-bottom-left hud-hideable hidden">
+      <div id="hud-hints" class="hud-bottom-left hud-hideable">
         <div class="hud-panel hints-panel">
-          <span class="hint-item"><kbd>WASD</kbd>/<kbd>ARROWS</kbd> Move</span>
+          <span class="hint-item"><kbd>CLICK</kbd>/<kbd>WASD</kbd> Move</span>
           <span class="hint-sep">|</span>
           <span class="hint-item"><kbd>SHIFT</kbd> Run</span>
           <span class="hint-sep">|</span>
-          <span class="hint-item"><kbd>SPACE</kbd>/<kbd>E</kbd> Explore</span>
+          <span class="hint-item"><kbd>CLICK &#9670;</kbd>/<kbd>SPACE</kbd> Explore</span>
           <span class="hint-sep">|</span>
-          <span class="hint-item"><kbd>H</kbd> Hide UI</span>
+          <span class="hint-item"><kbd>Z</kbd> Zoom</span>
+          <span class="hint-sep">|</span>
+          <span class="hint-item"><kbd>H</kbd> Hide</span>
         </div>
       </div>
 
@@ -110,20 +121,20 @@
   </div>
 
   <!-- City-Agnostic PixelCity Engine -->
-  <script src="engine/core.js?v=1.0.0"></script>
-  <script src="engine/draw-utils.js?v=1.0.0"></script>
-  <script src="engine/composer.js?v=1.0.0"></script>
-  <script src="engine/kits/pixel-font.js?v=1.0.0"></script>
-  <script src="engine/kits/sky-water-kit.js?v=1.0.0"></script>
-  <script src="engine/kits/terrain-kit.js?v=1.0.0"></script>
-  <script src="engine/kits/arch-kit.js?v=1.0.0"></script>
-  <script src="engine/kits/foliage-kit.js?v=1.0.0"></script>
-  <script src="engine/effects-kit.js?v=1.0.0"></script>
-  <script src="engine/world.js?v=1.0.0"></script>
-  <script src="engine/entities.js?v=1.0.0"></script>
-  <script src="engine/renderer.js?v=1.0.0"></script>
+  <script src="engine/core.js?v=1.1.0"></script>
+  <script src="engine/draw-utils.js?v=1.1.0"></script>
+  <script src="engine/composer.js?v=1.1.0"></script>
+  <script src="engine/kits/pixel-font.js?v=1.1.0"></script>
+  <script src="engine/kits/sky-water-kit.js?v=1.1.0"></script>
+  <script src="engine/kits/terrain-kit.js?v=1.1.0"></script>
+  <script src="engine/kits/arch-kit.js?v=1.1.0"></script>
+  <script src="engine/kits/foliage-kit.js?v=1.1.0"></script>
+  <script src="engine/effects-kit.js?v=1.1.0"></script>
+  <script src="engine/world.js?v=1.1.0"></script>
+  <script src="engine/entities.js?v=1.1.0"></script>
+  <script src="engine/renderer.js?v=1.1.0"></script>
 
   <!-- Lightweight World Catalog (City World Packs Loaded Lazily On Demand) -->
-  <script src="worlds/manifest.js?v=1.0.0"></script>
+  <script src="worlds/manifest.js?v=1.1.0"></script>
 </body>
 </html>

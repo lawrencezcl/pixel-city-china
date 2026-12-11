@@ -12,6 +12,16 @@
   // Dynamic accessor so engine modules work with ANY loaded city WorldPack
   const getConfig = () => PixelCity.activeWorld.config;
 
+  const SEARCH_DIRS = 16;
+  const SEARCH_COS = new Float64Array(SEARCH_DIRS);
+  const SEARCH_SIN = new Float64Array(SEARCH_DIRS);
+  for (let i = 0; i < SEARCH_DIRS; i++) {
+    const ang = (i / SEARCH_DIRS) * Math.PI * 2;
+    SEARCH_COS[i] = Math.cos(ang);
+    SEARCH_SIN[i] = Math.sin(ang);
+  }
+  const SEARCH_RADII = [8, 16, 26, 38, 54, 72, 96, 124];
+
   const CollisionSystem = {
     isPointWalkable(x, y) {
       const cfg = getConfig();
@@ -38,6 +48,82 @@
         }
       }
       return true;
+    },
+
+    findNearestWalkable(tx, ty, fromX, fromY, outVec) {
+      const cfg = getConfig();
+      const out = outVec || MathUtils._vecB;
+      const cx = MathUtils.clamp(tx, 12, cfg.width - 12);
+      const cy = MathUtils.clamp(ty, 16, cfg.height - 8);
+      if (this.isPointWalkable(cx, cy)) {
+        out.x = cx;
+        out.y = cy;
+        return true;
+      }
+
+      let found = false;
+      let bestScore = Infinity;
+      let bestX = cx;
+      let bestY = cy;
+
+      for (let rIdx = 0; rIdx < SEARCH_RADII.length; rIdx++) {
+        const r = SEARCH_RADII[rIdx];
+        for (let i = 0; i < SEARCH_DIRS; i++) {
+          const px = MathUtils.clamp(cx + SEARCH_COS[i] * r, 12, cfg.width - 12);
+          const py = MathUtils.clamp(cy + SEARCH_SIN[i] * r, 16, cfg.height - 8);
+          if (this.isPointWalkable(px, py)) {
+            const score = MathUtils.distSq(px, py, cx, cy) + 0.12 * MathUtils.distSq(px, py, fromX, fromY);
+            if (score < bestScore) {
+              bestScore = score;
+              bestX = px;
+              bestY = py;
+              found = true;
+            }
+          }
+        }
+        if (found) break;
+      }
+
+      if (!found) {
+        bestScore = Infinity;
+        for (let s = 1; s <= 18; s++) {
+          const py = MathUtils.lerp(cy, cfg.height - 16, s / 18);
+          if (this.isPointWalkable(cx, py)) {
+            const score = MathUtils.distSq(cx, py, cx, cy);
+            if (score < bestScore) {
+              bestScore = score;
+              bestX = cx;
+              bestY = py;
+              found = true;
+            }
+          }
+        }
+        for (let s = 1; s <= 20; s++) {
+          const t = s / 20;
+          const px = MathUtils.lerp(cx, fromX, t);
+          const py = MathUtils.lerp(cy, fromY, t);
+          if (this.isPointWalkable(px, py)) {
+            const score = MathUtils.distSq(px, py, cx, cy) * 1.15;
+            if (score < bestScore) {
+              bestScore = score;
+              bestX = px;
+              bestY = py;
+              found = true;
+            }
+          }
+        }
+      }
+
+      if (!found) {
+        const sx = (cfg.spawn && typeof cfg.spawn.x === 'number') ? cfg.spawn.x : fromX;
+        const sy = (cfg.spawn && typeof cfg.spawn.y === 'number') ? cfg.spawn.y : fromY;
+        bestX = sx;
+        bestY = sy;
+      }
+
+      out.x = Math.round(bestX);
+      out.y = Math.round(bestY);
+      return found;
     },
 
     moveWithSlide(entity, dx, dy) {
@@ -92,6 +178,12 @@
     cycleZoom() {
       const levels = getConfig().zoomLevels || [1];
       const next = (this.zoomIndex + 1) % levels.length;
+      this.setZoomIndex(next);
+      return this.zoom;
+    },
+
+    stepZoom(delta) {
+      const next = this.zoomIndex + (delta > 0 ? 1 : -1);
       this.setZoomIndex(next);
       return this.zoom;
     },
@@ -340,7 +432,7 @@
     _buildBaseSheet() {
       // Single 256x240 packed atlas:
       // Rows 0..8 (sy = s * 24): 9 shared character skins x 4 dirs x 4 frames (16x24 each)
-      // Row 9 (sy = 216): shadow (0, 216, 14x6), bubble[0] (16, 216, 14x17), bubble[1] (32, 216, 14x17)
+      // Row 9 (sy = 216): shadow(0), bubble[0..1](16,32), playerTag(48), chevron(74), ring(86), pin[0..1](104,116), nav[0..1](128,144)
       const { canvas, ctx } = this.createOffscreen(256, 240);
       for (let s = 0; s < this.SKINS.length; s++) {
         this._packSkinRow(ctx, s * 24, this.SKINS[s], BASE_OUTLINE);
@@ -348,6 +440,13 @@
       this._drawShadowTo(ctx, 0, 216);
       this._drawBubbleTo(ctx, 16, 216, 0);
       this._drawBubbleTo(ctx, 32, 216, 1);
+      this._drawPlayerTagTo(ctx, 48, 216);
+      this._drawPlayerChevronTo(ctx, 74, 216);
+      this._drawPlayerRingTo(ctx, 86, 216);
+      this._drawLandmarkPinTo(ctx, 104, 216, 0);
+      this._drawLandmarkPinTo(ctx, 116, 216, 1);
+      this._drawNavTargetTo(ctx, 128, 216, 0);
+      this._drawNavTargetTo(ctx, 144, 216, 1);
       this.baseSheet = canvas;
     },
 
@@ -391,6 +490,114 @@
       ctx.fillStyle = '#b84733';
       ctx.fillRect(ox + 6, oy + 3 + yOff, 2, 3);
       ctx.fillRect(ox + 6, oy + 7 + yOff, 2, 1);
+    },
+
+    _drawPlayerTagTo(ctx, ox, oy) {
+      // 23x15 crisp dark-outlined golden pill reading YOU + downward pointer
+      ctx.fillStyle = '#140f0c';
+      ctx.fillRect(ox + 1, oy, 21, 11);
+      ctx.fillRect(ox, oy + 1, 23, 9);
+      ctx.fillRect(ox + 9, oy + 11, 5, 2);
+      ctx.fillRect(ox + 10, oy + 13, 3, 2);
+
+      ctx.fillStyle = '#f2be49';
+      ctx.fillRect(ox + 2, oy + 1, 19, 9);
+      ctx.fillRect(ox + 1, oy + 2, 21, 7);
+      ctx.fillRect(ox + 10, oy + 10, 3, 2);
+      ctx.fillRect(ox + 11, oy + 12, 1, 2);
+
+      ctx.fillStyle = '#1c1410';
+      ctx.fillRect(ox + 3, oy + 2, 17, 7);
+
+      // Bitmap "YOU" (3x5 glyphs centered at x=5..17, y=3..7)
+      ctx.fillStyle = '#fff0a8';
+      ctx.fillRect(ox + 5, oy + 3, 1, 2);
+      ctx.fillRect(ox + 7, oy + 3, 1, 2);
+      ctx.fillRect(ox + 6, oy + 5, 1, 3);
+
+      ctx.fillRect(ox + 10, oy + 3, 3, 1);
+      ctx.fillRect(ox + 10, oy + 7, 3, 1);
+      ctx.fillRect(ox + 10, oy + 4, 1, 3);
+      ctx.fillRect(ox + 12, oy + 4, 1, 3);
+
+      ctx.fillRect(ox + 15, oy + 3, 1, 4);
+      ctx.fillRect(ox + 17, oy + 3, 1, 4);
+      ctx.fillRect(ox + 15, oy + 7, 3, 1);
+    },
+
+    _drawPlayerChevronTo(ctx, ox, oy) {
+      // 9x7 crisp downward chevron pointer
+      ctx.fillStyle = '#140f0c';
+      ctx.fillRect(ox, oy, 9, 3);
+      ctx.fillRect(ox + 1, oy + 3, 7, 1);
+      ctx.fillRect(ox + 2, oy + 4, 5, 1);
+      ctx.fillRect(ox + 3, oy + 5, 3, 1);
+      ctx.fillRect(ox + 4, oy + 6, 1, 1);
+
+      ctx.fillStyle = '#f2be49';
+      ctx.fillRect(ox + 1, oy + 1, 7, 1);
+      ctx.fillRect(ox + 2, oy + 2, 5, 1);
+      ctx.fillRect(ox + 3, oy + 3, 3, 1);
+      ctx.fillRect(ox + 4, oy + 4, 1, 1);
+
+      ctx.fillStyle = '#fff3b8';
+      ctx.fillRect(ox + 2, oy + 1, 5, 1);
+      ctx.fillRect(ox + 3, oy + 2, 3, 1);
+    },
+
+    _drawPlayerRingTo(ctx, ox, oy) {
+      // 16x6 subtle golden foot ellipse
+      ctx.fillStyle = '#140f0c';
+      ctx.fillRect(ox + 3, oy, 10, 1);
+      ctx.fillRect(ox + 3, oy + 5, 10, 1);
+      ctx.fillRect(ox, oy + 2, 2, 2);
+      ctx.fillRect(ox + 14, oy + 2, 2, 2);
+
+      ctx.fillStyle = '#f2be49';
+      ctx.fillRect(ox + 3, oy + 1, 10, 1);
+      ctx.fillRect(ox + 3, oy + 4, 10, 1);
+      ctx.fillRect(ox + 1, oy + 2, 2, 2);
+      ctx.fillRect(ox + 13, oy + 2, 2, 2);
+    },
+
+    _drawLandmarkPinTo(ctx, ox, oy, pulse) {
+      // 9x9 crisp diamond pin for interactive landmarks
+      const yOff = pulse ? 0 : 1;
+      const bodyCol = pulse ? '#fff0a8' : '#f2be49';
+      const innerCol = pulse ? '#fffaeb' : '#ffd873';
+
+      ctx.fillStyle = '#140f0c';
+      ctx.fillRect(ox + 3, oy + yOff, 3, 1);
+      ctx.fillRect(ox + 2, oy + 1 + yOff, 5, 1);
+      ctx.fillRect(ox + 1, oy + 2 + yOff, 7, 4);
+      ctx.fillRect(ox + 2, oy + 6 + yOff, 5, 1);
+      ctx.fillRect(ox + 3, oy + 7 + yOff, 3, 1);
+
+      ctx.fillStyle = bodyCol;
+      ctx.fillRect(ox + 3, oy + 1 + yOff, 3, 1);
+      ctx.fillRect(ox + 2, oy + 2 + yOff, 5, 4);
+      ctx.fillRect(ox + 3, oy + 6 + yOff, 3, 1);
+
+      ctx.fillStyle = innerCol;
+      ctx.fillRect(ox + 4, oy + 2 + yOff, 1, 4);
+      ctx.fillRect(ox + 3, oy + 3 + yOff, 3, 2);
+    },
+
+    _drawNavTargetTo(ctx, ox, oy, phase) {
+      // 13x9 crisp ground target marker
+      ctx.fillStyle = '#140f0c';
+      ctx.fillRect(ox + 3, oy + 1, 7, 7);
+      ctx.fillRect(ox + 1, oy + 2, 11, 5);
+
+      ctx.fillStyle = phase ? '#fff0a8' : '#f2be49';
+      ctx.fillRect(ox + 3, oy + 2, 7, 1);
+      ctx.fillRect(ox + 3, oy + 6, 7, 1);
+      ctx.fillRect(ox + 2, oy + 3, 2, 3);
+      ctx.fillRect(ox + 9, oy + 3, 2, 3);
+
+      ctx.fillStyle = '#ffe585';
+      ctx.fillRect(ox + 6, oy + 3, 1, 3);
+      ctx.fillRect(ox + 5, oy + 4, 3, 1);
     },
 
     _drawCharFrameTo(ctx, ox, oy, pal, dir, step, out) {
@@ -521,6 +728,40 @@
       if (!this.baseSheet) return;
       const sx = ((frameIdx | 0) & 1) === 0 ? 16 : 32;
       ctx.drawImage(this.baseSheet, sx, 216, 14, 17, Math.round(x), Math.round(y), 14, 17);
+    },
+
+    drawPlayerTag(ctx, cx, y) {
+      if (!this.baseSheet) return;
+      ctx.drawImage(this.baseSheet, 48, 216, 23, 15, Math.round(cx - 11), Math.round(y), 23, 15);
+    },
+
+    drawPlayerChevron(ctx, cx, y) {
+      if (!this.baseSheet) return;
+      ctx.drawImage(this.baseSheet, 74, 216, 9, 7, Math.round(cx - 4), Math.round(y), 9, 7);
+    },
+
+    drawPlayerRing(ctx, cx, y, scale) {
+      if (!this.baseSheet) return;
+      const sc = (typeof scale === 'number' && scale > 0) ? scale : 1;
+      const dw = Math.round(16 * sc);
+      const dh = Math.round(6 * sc);
+      ctx.drawImage(
+        this.baseSheet,
+        86, 216, 16, 6,
+        Math.round(cx - dw * 0.5), Math.round(y - dh * 0.5), dw, dh
+      );
+    },
+
+    drawLandmarkPin(ctx, frameIdx, cx, y) {
+      if (!this.baseSheet) return;
+      const sx = ((frameIdx | 0) & 1) === 0 ? 104 : 116;
+      ctx.drawImage(this.baseSheet, sx, 216, 9, 9, Math.round(cx - 4), Math.round(y), 9, 9);
+    },
+
+    drawNavTarget(ctx, frameIdx, cx, cy) {
+      if (!this.baseSheet) return;
+      const sx = ((frameIdx | 0) & 1) === 0 ? 128 : 144;
+      ctx.drawImage(this.baseSheet, sx, 216, 13, 9, Math.round(cx - 6), Math.round(cy - 4), 13, 9);
     }
   };
 

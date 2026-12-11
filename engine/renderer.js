@@ -203,11 +203,65 @@
       const sy = Math.round(Camera.y);
       const sw = Math.round(Camera.viewW);
       const sh = Math.round(Camera.viewH);
+      const dw = this.displayCanvas.width;
+      const dh = this.displayCanvas.height;
       dctx.drawImage(
         this.bufferCanvas,
         sx, sy, sw, sh,
-        0, 0, this.displayCanvas.width, this.displayCanvas.height
+        0, 0, dw, dh
       );
+
+      // 8. Crisp display-layer HUD overlays (never baked into bufferCanvas QA captures)
+      if (!Game.uiHidden) {
+        this._renderDisplayHUD(dctx, elapsed, nearbyLandmark, sx, sy, sw, sh, dw, dh);
+      }
+    },
+
+    _renderDisplayHUD(dctx, elapsed, nearbyLandmark, sx, sy, sw, sh, dw, dh) {
+      const cfg = getConfig();
+      const zoomX = sw > 0 ? dw / sw : 1;
+      const zoomY = sh > 0 ? dh / sh : 1;
+      const pinFrame = Math.floor(elapsed * 2.6) & 1;
+
+      // Landmark pins (visible when Guide is on or landmark is hovered)
+      const lms = cfg.landmarks || [];
+      for (let i = 0; i < lms.length; i++) {
+        const lm = lms[i];
+        const isHovered = (Game.hoveredLandmark === lm);
+        const isNearby = (nearbyLandmark === lm && !DialogueSystem.active);
+        if (!isHovered && (!Game.guideVisible || isNearby)) continue;
+        if (lm.x < sx - 12 || lm.x > sx + sw + 12 || lm.y < sy - 12 || lm.y > sy + sh + 12) continue;
+        const ldx = Math.round((lm.x - sx) * zoomX);
+        const ldy = Math.round((lm.y - sy) * zoomY);
+        SpriteAtlas.drawLandmarkPin(dctx, (pinFrame + i) & 1, ldx, ldy - 11);
+      }
+
+      const player = EntityPool.player;
+      if (!player) return;
+
+      // Ground destination reticle while walking to clicked coordinate
+      if (player.navActive && !DialogueSystem.active) {
+        const ndx = Math.round((player.navX - sx) * zoomX);
+        const ndy = Math.round((player.navY - sy) * zoomY);
+        SpriteAtlas.drawNavTarget(dctx, (Math.floor(elapsed * 5) & 1), ndx, ndy);
+      }
+
+      // Player identification ring & overhead marker (never obscures '!' bubble)
+      const charScale = PixelCity.EntityFactory ? PixelCity.EntityFactory.getPerspectiveScale(player.y) : 1;
+      const px = Math.round((player.x - sx) * zoomX);
+      const py = Math.round((player.y - sy) * zoomY);
+      const ringScale = Math.max(0.85, charScale * zoomX);
+      SpriteAtlas.drawPlayerRing(dctx, px, py, ringScale);
+
+      if (!DialogueSystem.active && !nearbyLandmark) {
+        const headY = Math.round((player.y - 24 * charScale - sy) * zoomY);
+        const bob = (Math.floor(elapsed * 3) & 1) ? -1 : 0;
+        if (player.spawnCueTimer > 0 || Game.guideVisible) {
+          SpriteAtlas.drawPlayerTag(dctx, px, headY - 17 + bob);
+        } else {
+          SpriteAtlas.drawPlayerChevron(dctx, px, headY - 9 + bob);
+        }
+      }
     },
 
     _renderDebugOverlay(ctx) {
@@ -352,15 +406,25 @@
     _boundLoop: null,
 
     _lastZoneText: '',
+    _lastHoverLandmark: null,
+    _lastHoverPctX: -1,
+    _lastHoverPctY: -1,
+    _requestedWorldId: null,
+    hoveredLandmark: null,
 
+    elCanvas: null,
     elZone: null,
     elCitySelect: null,
+    elBtnCityPrev: null,
+    elBtnCityNext: null,
     elHints: null,
+    elTooltip: null,
+    elBtnZoom: null,
     elBtnGuide: null,
     elBtnMute: null,
     elBtnHideUI: null,
     elViewport: null,
-    guideVisible: false,
+    guideVisible: true,
     uiHidden: false,
 
     _initDevParams() {
@@ -388,15 +452,29 @@
       this._initDevParams();
 
       const canvas = document.getElementById('game-canvas');
+      this.elCanvas = canvas;
       this.elZone = document.getElementById('hud-zone-name');
       this.elCitySelect = document.getElementById('hud-city-select');
+      this.elBtnCityPrev = document.getElementById('btn-city-prev');
+      this.elBtnCityNext = document.getElementById('btn-city-next');
       this.elHints = document.getElementById('hud-hints');
+      this.elTooltip = document.getElementById('landmark-tooltip');
+      this.elBtnZoom = document.getElementById('btn-zoom');
       this.elBtnGuide = document.getElementById('btn-guide');
       this.elBtnHideUI = document.getElementById('btn-hide-ui');
       this.elViewport = document.getElementById('game-shell');
 
       const cfg = getConfig();
       this._lastZoneText = '';
+      this._lastHoverLandmark = null;
+      this._lastHoverPctX = -1;
+      this._lastHoverPctY = -1;
+      this._requestedWorldId = null;
+      this.hoveredLandmark = null;
+      if (this.elTooltip) this.elTooltip.classList.add('hidden');
+      if (this.elCanvas) this.elCanvas.classList.remove('is-hover-landmark');
+      if (this.elHints) this.elHints.classList.toggle('hidden', !this.guideVisible);
+
       SpriteAtlas.init();
       MapBackdrop.init(this._devMode ? this.devMaxPass : 0);
       EntityPool.init();
@@ -420,6 +498,7 @@
 
       this._syncCitySelector();
       this._syncButtons();
+      this._syncHUD();
 
       if (!this._boundLoop) {
         this._boundLoop = (t) => this.loop(t);
@@ -429,6 +508,129 @@
       this.rafId = requestAnimationFrame(this._boundLoop);
     },
 
+    _focusCanvas() {
+      if (this.elCanvas && typeof this.elCanvas.focus === 'function') {
+        try { this.elCanvas.focus({ preventScroll: true }); } catch (err) { this.elCanvas.focus(); }
+      }
+    },
+
+    _switchCity(nextId) {
+      const isKnown = !!(nextId && (PixelCity.Worlds[nextId] || _findManifestEntry(nextId)));
+      if (!isKnown || (PixelCity.activeWorld && PixelCity.activeWorld.id === nextId && !this._requestedWorldId)) {
+        return;
+      }
+      this._requestedWorldId = nextId;
+      if (this.elCitySelect) this.elCitySelect.value = nextId;
+      PixelCity.switchWorld(nextId).catch((err) => {
+        console.error('[PixelCity] Failed to switch city:', err);
+        this._requestedWorldId = null;
+        if (PixelCity.activeWorld && this.elCitySelect) {
+          this.elCitySelect.value = PixelCity.activeWorld.id;
+        }
+      });
+    },
+
+    _stepCity(delta) {
+      const catalogIds = _collectCatalogIds();
+      if (catalogIds.length <= 1) return;
+      const currentId = this._requestedWorldId || (PixelCity.activeWorld && PixelCity.activeWorld.id) || catalogIds[0];
+      let idx = catalogIds.indexOf(currentId);
+      if (idx < 0) idx = 0;
+      const nextIdx = (idx + delta + catalogIds.length) % catalogIds.length;
+      SoundEngine.unlock();
+      SoundEngine.click();
+      this._switchCity(catalogIds[nextIdx]);
+    },
+
+    _findLandmarkAt(mx, my) {
+      if (!DialogueSystem.active && this.nearbyLandmark && EntityPool.player) {
+        const scale = PixelCity.EntityFactory ? PixelCity.EntityFactory.getPerspectiveScale(EntityPool.player.y) : 1;
+        const bx = EntityPool.player.x;
+        const by = EntityPool.player.y - 24 * scale - 9;
+        if (MathUtils.distSq(mx, my, bx, by) <= 24 * 24) {
+          return this.nearbyLandmark;
+        }
+      }
+      const lms = getConfig().landmarks || [];
+      let best = null;
+      let bestDistSq = Infinity;
+      for (let i = 0; i < lms.length; i++) {
+        const lm = lms[i];
+        const hitR = Math.max(22, Math.min(40, (lm.radius || 32) * 0.75));
+        const dSq = MathUtils.distSq(mx, my, lm.x, lm.y);
+        if (dSq <= hitR * hitR && dSq < bestDistSq) {
+          best = lm;
+          bestDistSq = dSq;
+        }
+      }
+      return best;
+    },
+
+    _handleCanvasClick(mx, my) {
+      if (this._devMode && Renderer.debugMode) {
+        console.log('[Calibration] Clicked map coord: [' + mx + ', ' + my + ']');
+      }
+      if (DialogueSystem.active) {
+        DialogueSystem.advance();
+        return;
+      }
+      const player = EntityPool.player;
+      if (!player) return;
+
+      const lm = this._findLandmarkAt(mx, my);
+      if (lm) {
+        const triggerR = (lm.radius || 32) + 8;
+        if (MathUtils.distSq(player.x, player.y, lm.x, lm.y) <= triggerR * triggerR) {
+          player.clearNav();
+          player.dir = PixelCity.EntityFactory.pickFacing(lm.x - player.x, lm.y - player.y, player.dir);
+          DialogueSystem.open(lm);
+        } else {
+          const pt = MathUtils._vecB;
+          CollisionSystem.findNearestWalkable(lm.x, lm.y, player.x, player.y, pt);
+          player.setNavTarget(pt.x, pt.y, lm);
+          SoundEngine.click();
+        }
+        return;
+      }
+
+      const pt = MathUtils._vecB;
+      CollisionSystem.findNearestWalkable(mx, my, player.x, player.y, pt);
+      player.setNavTarget(pt.x, pt.y, null);
+      SoundEngine.click();
+    },
+
+    _updateHover() {
+      const canHover = InputManager.mouseInside && !DialogueSystem.active && !this.uiHidden;
+      const next = canHover ? this._findLandmarkAt(InputManager.mouseMapX, InputManager.mouseMapY) : null;
+      this.hoveredLandmark = next;
+
+      if (next !== this._lastHoverLandmark) {
+        this._lastHoverLandmark = next;
+        if (this.elCanvas) this.elCanvas.classList.toggle('is-hover-landmark', !!next);
+        if (this.elTooltip) {
+          if (next) {
+            this.elTooltip.textContent = next.name;
+            this.elTooltip.classList.remove('hidden');
+          } else {
+            this.elTooltip.classList.add('hidden');
+            this._lastHoverPctX = -1;
+            this._lastHoverPctY = -1;
+          }
+        }
+      }
+
+      if (next && this.elTooltip) {
+        const pctX = MathUtils.clamp(Math.round(((next.x - Camera.x) / Camera.viewW) * 1000) / 10, 8, 92);
+        const pctY = MathUtils.clamp(Math.round(((next.y - 12 - Camera.y) / Camera.viewH) * 1000) / 10, 10, 95);
+        if (pctX !== this._lastHoverPctX || pctY !== this._lastHoverPctY) {
+          this._lastHoverPctX = pctX;
+          this._lastHoverPctY = pctY;
+          this.elTooltip.style.left = pctX + '%';
+          this.elTooltip.style.top = pctY + '%';
+        }
+      }
+    },
+
     _bindActions() {
       const handleInteract = () => {
         if (DialogueSystem.active) {
@@ -436,6 +638,22 @@
         } else if (this.nearbyLandmark) {
           DialogueSystem.open(this.nearbyLandmark);
         }
+      };
+
+      const handleZoomCycle = () => {
+        Camera.cycleZoom();
+        if (EntityPool.player) Camera.snapTo(EntityPool.player.x, EntityPool.player.y);
+        SoundEngine.click();
+        this._syncButtons();
+        this._updateHover();
+      };
+
+      const handleZoomStep = (delta) => {
+        Camera.stepZoom(delta);
+        if (EntityPool.player) Camera.snapTo(EntityPool.player.x, EntityPool.player.y);
+        SoundEngine.click();
+        this._syncButtons();
+        this._updateHover();
       };
 
       const handleGuide = () => {
@@ -453,18 +671,16 @@
       };
 
       InputManager.onInteract = handleInteract;
+      InputManager.onZoomToggle = handleZoomCycle;
+      InputManager.onZoomStep = handleZoomStep;
       InputManager.onHideUIToggle = handleHideUI;
+      InputManager.onCanvasClick = (mx, my) => this._handleCanvasClick(mx, my);
 
       // Keep debug & pass/ref inspection strictly isolated behind ?dev=1 query parameter
       if (this._devMode) {
         InputManager.onDebugToggle = () => {
           Renderer.debugMode = !Renderer.debugMode;
           SoundEngine.click();
-        };
-        InputManager.onCanvasClick = (mx, my) => {
-          if (Renderer.debugMode) {
-            console.log('[Calibration] Clicked map coord: [' + mx + ', ' + my + ']');
-          }
         };
         InputManager.onDevPassKey = (passNum) => {
           this.devMaxPass = passNum;
@@ -488,26 +704,52 @@
         };
       }
 
+      if (this.elBtnZoom) {
+        this.elBtnZoom.addEventListener('click', () => {
+          SoundEngine.unlock();
+          handleZoomCycle();
+          this.elBtnZoom.blur();
+          this._focusCanvas();
+        });
+      }
       if (this.elBtnGuide) {
-        this.elBtnGuide.addEventListener('click', () => { SoundEngine.unlock(); handleGuide(); });
+        this.elBtnGuide.addEventListener('click', () => {
+          SoundEngine.unlock();
+          handleGuide();
+          this.elBtnGuide.blur();
+          this._focusCanvas();
+        });
       }
       if (this.elBtnHideUI) {
-        this.elBtnHideUI.addEventListener('click', () => { SoundEngine.unlock(); handleHideUI(); });
+        this.elBtnHideUI.addEventListener('click', () => {
+          SoundEngine.unlock();
+          handleHideUI();
+          this.elBtnHideUI.blur();
+          this._focusCanvas();
+        });
+      }
+      if (this.elBtnCityPrev) {
+        this.elBtnCityPrev.addEventListener('click', () => {
+          this._stepCity(-1);
+          this.elBtnCityPrev.blur();
+          this._focusCanvas();
+        });
+      }
+      if (this.elBtnCityNext) {
+        this.elBtnCityNext.addEventListener('click', () => {
+          this._stepCity(1);
+          this.elBtnCityNext.blur();
+          this._focusCanvas();
+        });
       }
       if (this.elCitySelect) {
         this.elCitySelect.addEventListener('change', (e) => {
           const nextId = e.target.value;
-          const isKnown = !!(nextId && (PixelCity.Worlds[nextId] || _findManifestEntry(nextId)));
-          if (isKnown && (!PixelCity.activeWorld || PixelCity.activeWorld.id !== nextId)) {
-            SoundEngine.unlock();
-            SoundEngine.click();
-            PixelCity.switchWorld(nextId).catch((err) => {
-              console.error('[PixelCity] Failed to switch city:', err);
-              if (PixelCity.activeWorld && this.elCitySelect) {
-                this.elCitySelect.value = PixelCity.activeWorld.id;
-              }
-            });
-          }
+          SoundEngine.unlock();
+          SoundEngine.click();
+          this._switchCity(nextId);
+          this.elCitySelect.blur();
+          this._focusCanvas();
         });
       }
     },
@@ -534,11 +776,17 @@
       const isSingle = catalogIds.length <= 1;
       this.elCitySelect.disabled = isSingle;
       this.elCitySelect.classList.toggle('is-single', isSingle);
+      if (this.elBtnCityPrev) this.elBtnCityPrev.disabled = isSingle;
+      if (this.elBtnCityNext) this.elBtnCityNext.disabled = isSingle;
     },
 
     _syncButtons() {
       if (this.elBtnGuide) {
         this.elBtnGuide.classList.toggle('is-active', this.guideVisible);
+      }
+      if (this.elBtnZoom) {
+        this.elBtnZoom.textContent = 'ZOOM ' + Camera.zoom + 'X';
+        this.elBtnZoom.classList.toggle('is-active', Camera.zoom > 1);
       }
     },
 
@@ -580,6 +828,7 @@
       }
       DialogueSystem.update(dt);
       this.nearbyLandmark = this._findNearbyLandmark();
+      this._updateHover();
       this._syncHUD();
 
       Renderer.render(this.elapsed, this.nearbyLandmark);

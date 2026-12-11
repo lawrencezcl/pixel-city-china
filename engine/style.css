@@ -125,6 +125,15 @@ body {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   cursor: crosshair;
+  touch-action: none;
+}
+
+#game-canvas:focus {
+  outline: none;
+}
+
+#game-canvas.is-hover-landmark {
+  cursor: pointer;
 }
 
 /* Shared Retro Panel Chrome */
@@ -294,6 +303,10 @@ body {
   pointer-events: none;
 }
 
+.viewport-frame:has(.dialogue-box:not(.hidden)) .hud-bottom-left {
+  display: none;
+}
+
 .hints-panel {
   display: flex;
   flex-wrap: wrap;
@@ -449,12 +462,54 @@ kbd {
   background-color: rgba(33, 25, 20, 0.9);
 }
 
+.city-step-btn {
+  min-width: 28px;
+  width: 28px;
+  padding: 0;
+}
+
+.landmark-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 18;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ui-accent);
+  border: 1px solid var(--ui-border-inner);
+  outline: 1px solid var(--ui-border-outer);
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 8px));
+}
+
 .touch-act-primary {
   border-color: var(--ui-accent);
   color: var(--ui-accent);
 }
 
+@media (max-width: 880px) {
+  .zone-panel {
+    display: none;
+  }
+}
+
 @media (hover: none) and (pointer: coarse), (max-width: 720px) {
+  .top-hud-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .hud-title {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
   .touch-controls {
     display: flex;
   }
@@ -475,19 +530,72 @@ kbd {
   .zone-panel,
   .hud-city-wrap {
     height: 24px;
-    padding: 0 8px;
+    padding: 0 7px;
     font-size: 10px;
   }
   .pixel-btn {
-    min-width: 48px;
+    min-width: 44px;
+  }
+  .city-step-btn {
+    min-width: 24px;
+    width: 24px;
+    padding: 0;
   }
   .hud-city-select {
     font-size: 10px;
+    max-width: 122px;
   }
   .hud-title-svg {
     width: 162px;
     height: 24px;
   }
+}
+
+/* Short-viewport & embedded iframe safety: never collapse canvas to a sliver */
+@media (max-height: 460px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  :root {
+    --screen-fit-w: min(1280px, calc(100vw - 16px));
+  }
+  .game-shell {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    justify-content: flex-start;
+  }
+  .viewport-frame {
+    max-height: none;
+  }
+}
+
+html.in-iframe,
+html.in-iframe body {
+  height: auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html.in-iframe {
+  --screen-fit-w: min(1280px, calc(100vw - 16px));
+}
+
+html.in-iframe .game-shell {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 6px 8px 10px;
+}
+
+html.in-iframe .viewport-frame {
+  max-height: none;
 }
 
 /* Clean Fullscreen Artwork Mode (HIDE / SHOW toggle) */

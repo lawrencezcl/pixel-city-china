@@ -291,9 +291,13 @@
     mouseMapX: 0,
     mouseMapY: 0,
     mouseInside: false,
+    _pointerActive: false,
+    _downClientX: 0,
+    _downClientY: 0,
 
     onInteract: null,
     onZoomToggle: null,
+    onZoomStep: null,
     onDebugToggle: null,
     onMuteToggle: null,
     onHideUIToggle: null,
@@ -303,11 +307,31 @@
     onDevRefAlpha: null,
 
     init(canvas) {
+      const releaseHudFocus = () => {
+        const ae = document.activeElement;
+        if (!ae || ae === canvas || ae === document.body) return;
+        const tag = ae.tagName;
+        if (tag === 'SELECT' || tag === 'BUTTON' || (ae.closest && ae.closest('#top-hud-bar'))) {
+          ae.blur();
+          if (canvas && typeof canvas.focus === 'function') {
+            try { canvas.focus({ preventScroll: true }); } catch (err) { canvas.focus(); }
+          }
+        }
+      };
+
       window.addEventListener('keydown', (e) => {
         SoundEngine.unlock();
         const code = e.code;
 
-        if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight' || code === 'Space') {
+        const isGameKey = (
+          code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight' ||
+          code === 'KeyW' || code === 'KeyA' || code === 'KeyS' || code === 'KeyD' ||
+          code === 'Space' || code === 'KeyE' || code === 'KeyZ' || code === 'KeyH' ||
+          code === 'Equal' || code === 'NumpadAdd' || code === 'Minus' || code === 'NumpadSubtract'
+        );
+
+        if (isGameKey) {
+          releaseHudFocus();
           e.preventDefault();
         }
 
@@ -316,7 +340,11 @@
             if (this.onInteract) this.onInteract();
           } else if (code === 'KeyZ') {
             if (this.onZoomToggle) this.onZoomToggle();
-          } else if (code === 'KeyD') {
+          } else if (code === 'Equal' || code === 'NumpadAdd') {
+            if (this.onZoomStep) this.onZoomStep(1);
+          } else if (code === 'Minus' || code === 'NumpadSubtract') {
+            if (this.onZoomStep) this.onZoomStep(-1);
+          } else if (code === 'KeyD' && e.altKey) {
             if (this.onDebugToggle) this.onDebugToggle();
           } else if (code === 'KeyM') {
             if (this.onMuteToggle) this.onMuteToggle();
@@ -347,19 +375,39 @@
 
       window.addEventListener('blur', () => {
         for (const k in this.keys) this.keys[k] = false;
+        this._pointerActive = false;
       });
 
-      canvas.addEventListener('mousemove', (e) => {
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
         this._updateMouseCoords(canvas, e);
         this.mouseInside = true;
       });
       canvas.addEventListener('mouseleave', () => {
         this.mouseInside = false;
       });
-      canvas.addEventListener('click', (e) => {
+      canvas.addEventListener('pointerdown', (e) => {
+        if (typeof e.button === 'number' && e.button !== 0 && e.pointerType !== 'touch') return;
         SoundEngine.unlock();
+        if (typeof canvas.focus === 'function') {
+          try { canvas.focus({ preventScroll: true }); } catch (err) { canvas.focus(); }
+        }
         this._updateMouseCoords(canvas, e);
-        if (this.onCanvasClick) this.onCanvasClick(this.mouseMapX, this.mouseMapY);
+        this.mouseInside = (e.pointerType !== 'touch');
+        this._pointerActive = true;
+        this._downClientX = e.clientX;
+        this._downClientY = e.clientY;
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        if (!this._pointerActive) return;
+        this._pointerActive = false;
+        if (Math.hypot(e.clientX - this._downClientX, e.clientY - this._downClientY) < 12) {
+          this._updateMouseCoords(canvas, e);
+          if (this.onCanvasClick) this.onCanvasClick(this.mouseMapX, this.mouseMapY);
+        }
+      });
+      canvas.addEventListener('pointercancel', () => {
+        this._pointerActive = false;
       });
 
       const dpadBtns = document.querySelectorAll('.dpad-btn');
@@ -413,8 +461,8 @@
     _updateMouseCoords(canvas, e) {
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      const normX = (e.clientX - rect.left) / rect.width;
-      const normY = (e.clientY - rect.top) / rect.height;
+      const normX = MathUtils.clamp((e.clientX - rect.left) / rect.width, 0, 1);
+      const normY = MathUtils.clamp((e.clientY - rect.top) / rect.height, 0, 1);
       this.mouseMapX = Math.round(PixelCity.Camera.x + normX * PixelCity.Camera.viewW);
       this.mouseMapY = Math.round(PixelCity.Camera.y + normY * PixelCity.Camera.viewH);
     },

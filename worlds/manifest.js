@@ -16,10 +16,10 @@
       country: 'China',
       title: 'The Bund, Lujiazui & Shikumen Panorama',
       scripts: [
-        'worlds/shanghai/map-config.js?v=1.0.0',
-        'worlds/shanghai/sprites.js?v=1.0.0',
-        'worlds/shanghai/backdrop.js?v=1.0.0',
-        'worlds/shanghai/effects.js?v=1.0.0'
+        'worlds/shanghai/map-config.js?v=1.1.0',
+        'worlds/shanghai/sprites.js?v=1.1.0',
+        'worlds/shanghai/backdrop.js?v=1.1.0',
+        'worlds/shanghai/effects.js?v=1.1.0'
       ]
     },
     {
@@ -28,10 +28,10 @@
       country: 'China',
       title: 'Forbidden City, Great Wall & Hutong Panorama',
       scripts: [
-        'worlds/beijing/map-config.js?v=1.0.0',
-        'worlds/beijing/sprites.js?v=1.0.0',
-        'worlds/beijing/backdrop.js?v=1.0.0',
-        'worlds/beijing/effects.js?v=1.0.0'
+        'worlds/beijing/map-config.js?v=1.1.0',
+        'worlds/beijing/sprites.js?v=1.1.0',
+        'worlds/beijing/backdrop.js?v=1.1.0',
+        'worlds/beijing/effects.js?v=1.1.0'
       ]
     },
     {
@@ -40,10 +40,10 @@
       country: 'China',
       title: 'Ping An Tower, Shenzhen Bay & Tech Hub',
       scripts: [
-        'worlds/shenzhen/map-config.js?v=1.0.0',
-        'worlds/shenzhen/sprites.js?v=1.0.0',
-        'worlds/shenzhen/backdrop.js?v=1.0.0',
-        'worlds/shenzhen/effects.js?v=1.0.0'
+        'worlds/shenzhen/map-config.js?v=1.1.0',
+        'worlds/shenzhen/sprites.js?v=1.1.0',
+        'worlds/shenzhen/backdrop.js?v=1.1.0',
+        'worlds/shenzhen/effects.js?v=1.1.0'
       ]
     },
     {
@@ -52,12 +52,12 @@
       country: 'China',
       title: 'Canton Tower, Pearl River & Lingnan Arcade Panorama',
       scripts: [
-        'worlds/guangzhou/map-config.js?v=1.0.0',
-        'worlds/guangzhou/sprites.js?v=1.0.0',
-        'worlds/guangzhou/backdrop-pass1.js?v=1.0.0',
-        'worlds/guangzhou/backdrop-pass2.js?v=1.0.0',
-        'worlds/guangzhou/backdrop-pass3.js?v=1.0.0',
-        'worlds/guangzhou/effects.js?v=1.0.0'
+        'worlds/guangzhou/map-config.js?v=1.1.0',
+        'worlds/guangzhou/sprites.js?v=1.1.0',
+        'worlds/guangzhou/backdrop-pass1.js?v=1.1.0',
+        'worlds/guangzhou/backdrop-pass2.js?v=1.1.0',
+        'worlds/guangzhou/backdrop-pass3.js?v=1.1.0',
+        'worlds/guangzhou/effects.js?v=1.1.0'
       ]
     },
     {
@@ -66,10 +66,10 @@
       country: 'China',
       title: 'Hongyadong, Raffles City & 8D Mountain Rail',
       scripts: [
-        'worlds/chongqing/map-config.js?v=1.0.0',
-        'worlds/chongqing/sprites.js?v=1.0.0',
-        'worlds/chongqing/backdrop.js?v=1.0.0',
-        'worlds/chongqing/effects.js?v=1.0.0'
+        'worlds/chongqing/map-config.js?v=1.1.0',
+        'worlds/chongqing/sprites.js?v=1.1.0',
+        'worlds/chongqing/backdrop.js?v=1.1.0',
+        'worlds/chongqing/effects.js?v=1.1.0'
       ]
     },
     {
@@ -78,10 +78,10 @@
       country: 'Korea',
       title: 'Namsan & Seoul Panorama',
       scripts: [
-        'worlds/seoul/map-config.js?v=1.0.0',
-        'worlds/seoul/sprites.js?v=1.0.0',
-        'worlds/seoul/backdrop.js?v=1.0.0',
-        'worlds/seoul/effects.js?v=1.0.0'
+        'worlds/seoul/map-config.js?v=1.1.0',
+        'worlds/seoul/sprites.js?v=1.1.0',
+        'worlds/seoul/backdrop.js?v=1.1.0',
+        'worlds/seoul/effects.js?v=1.1.0'
       ]
     },
     {
@@ -90,10 +90,10 @@
       country: 'Korea',
       title: 'Gwangan Bridge, Haeundae & Jagalchi Harbor',
       scripts: [
-        'worlds/busan/map-config.js?v=1.0.0',
-        'worlds/busan/sprites.js?v=1.0.0',
-        'worlds/busan/backdrop.js?v=1.0.0',
-        'worlds/busan/effects.js?v=1.0.0'
+        'worlds/busan/map-config.js?v=1.1.0',
+        'worlds/busan/sprites.js?v=1.1.0',
+        'worlds/busan/backdrop.js?v=1.1.0',
+        'worlds/busan/effects.js?v=1.1.0'
       ]
     },
     {
@@ -102,10 +102,10 @@
       country: 'Italy',
       title: 'Mediterranean Racing Championship',
       scripts: [
-        'worlds/napoli/map-config.js?v=1.0.0',
-        'worlds/napoli/sprites.js?v=1.0.0',
-        'worlds/napoli/backdrop.js?v=1.0.0',
-        'worlds/napoli/effects.js?v=1.0.0'
+        'worlds/napoli/map-config.js?v=1.1.0',
+        'worlds/napoli/sprites.js?v=1.1.0',
+        'worlds/napoli/backdrop.js?v=1.1.0',
+        'worlds/napoli/effects.js?v=1.1.0'
       ]
     },
     {
@@ -114,12 +114,12 @@
       country: 'Thailand',
       title: 'Bang Bao Pier & Koh Chang Lagoon',
       scripts: [
-        'worlds/bang-bao/map-config.js?v=1.0.0',
-        'worlds/bang-bao/sprites.js?v=1.0.0',
-        'worlds/bang-bao/backdrop-pass1.js?v=1.0.0',
-        'worlds/bang-bao/backdrop-pass2.js?v=1.0.0',
-        'worlds/bang-bao/backdrop-pass3.js?v=1.0.0',
-        'worlds/bang-bao/effects.js?v=1.0.0'
+        'worlds/bang-bao/map-config.js?v=1.1.0',
+        'worlds/bang-bao/sprites.js?v=1.1.0',
+        'worlds/bang-bao/backdrop-pass1.js?v=1.1.0',
+        'worlds/bang-bao/backdrop-pass2.js?v=1.1.0',
+        'worlds/bang-bao/backdrop-pass3.js?v=1.1.0',
+        'worlds/bang-bao/effects.js?v=1.1.0'
       ]
     },
     {
@@ -128,12 +128,12 @@
       country: 'Norway',
       title: 'Pulpit Rock & Lysefjord (604m)',
       scripts: [
-        'worlds/preikestolen/map-config.js?v=1.0.0',
-        'worlds/preikestolen/sprites.js?v=1.0.0',
-        'worlds/preikestolen/backdrop-pass1.js?v=1.0.0',
-        'worlds/preikestolen/backdrop-pass2.js?v=1.0.0',
-        'worlds/preikestolen/backdrop-pass3.js?v=1.0.0',
-        'worlds/preikestolen/effects.js?v=1.0.0'
+        'worlds/preikestolen/map-config.js?v=1.1.0',
+        'worlds/preikestolen/sprites.js?v=1.1.0',
+        'worlds/preikestolen/backdrop-pass1.js?v=1.1.0',
+        'worlds/preikestolen/backdrop-pass2.js?v=1.1.0',
+        'worlds/preikestolen/backdrop-pass3.js?v=1.1.0',
+        'worlds/preikestolen/effects.js?v=1.1.0'
       ]
     },
     {
@@ -142,12 +142,12 @@
       country: 'Canada / USA',
       title: 'Horseshoe Falls, American Falls & Niagara Gorge',
       scripts: [
-        'worlds/niagara/map-config.js?v=1.0.0',
-        'worlds/niagara/sprites.js?v=1.0.0',
-        'worlds/niagara/backdrop-pass1.js?v=1.0.0',
-        'worlds/niagara/backdrop-pass2.js?v=1.0.0',
-        'worlds/niagara/backdrop-pass3.js?v=1.0.0',
-        'worlds/niagara/effects.js?v=1.0.0'
+        'worlds/niagara/map-config.js?v=1.1.0',
+        'worlds/niagara/sprites.js?v=1.1.0',
+        'worlds/niagara/backdrop-pass1.js?v=1.1.0',
+        'worlds/niagara/backdrop-pass2.js?v=1.1.0',
+        'worlds/niagara/backdrop-pass3.js?v=1.1.0',
+        'worlds/niagara/effects.js?v=1.1.0'
       ]
     }
   ]);
