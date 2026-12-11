@@ -11,15 +11,65 @@
 
   PixelCity.registerManifest([
     {
-      id: 'busan',
-      name: 'Busan',
-      country: 'Korea',
-      title: 'Gwangan Bridge, Haeundae & Jagalchi Harbor',
+      id: 'shanghai',
+      name: 'Shanghai',
+      country: 'China',
+      title: 'The Bund, Lujiazui & Shikumen Panorama',
       scripts: [
-        'worlds/busan/map-config.js?v=1.0.0',
-        'worlds/busan/sprites.js?v=1.0.0',
-        'worlds/busan/backdrop.js?v=1.0.0',
-        'worlds/busan/effects.js?v=1.0.0'
+        'worlds/shanghai/map-config.js?v=1.0.0',
+        'worlds/shanghai/sprites.js?v=1.0.0',
+        'worlds/shanghai/backdrop.js?v=1.0.0',
+        'worlds/shanghai/effects.js?v=1.0.0'
+      ]
+    },
+    {
+      id: 'beijing',
+      name: 'Beijing',
+      country: 'China',
+      title: 'Forbidden City, Great Wall & Hutong Panorama',
+      scripts: [
+        'worlds/beijing/map-config.js?v=1.0.0',
+        'worlds/beijing/sprites.js?v=1.0.0',
+        'worlds/beijing/backdrop.js?v=1.0.0',
+        'worlds/beijing/effects.js?v=1.0.0'
+      ]
+    },
+    {
+      id: 'shenzhen',
+      name: 'Shenzhen',
+      country: 'China',
+      title: 'Ping An Tower, Shenzhen Bay & Tech Hub',
+      scripts: [
+        'worlds/shenzhen/map-config.js?v=1.0.0',
+        'worlds/shenzhen/sprites.js?v=1.0.0',
+        'worlds/shenzhen/backdrop.js?v=1.0.0',
+        'worlds/shenzhen/effects.js?v=1.0.0'
+      ]
+    },
+    {
+      id: 'guangzhou',
+      name: 'Guangzhou',
+      country: 'China',
+      title: 'Canton Tower, Pearl River & Lingnan Arcade Panorama',
+      scripts: [
+        'worlds/guangzhou/map-config.js?v=1.0.0',
+        'worlds/guangzhou/sprites.js?v=1.0.0',
+        'worlds/guangzhou/backdrop-pass1.js?v=1.0.0',
+        'worlds/guangzhou/backdrop-pass2.js?v=1.0.0',
+        'worlds/guangzhou/backdrop-pass3.js?v=1.0.0',
+        'worlds/guangzhou/effects.js?v=1.0.0'
+      ]
+    },
+    {
+      id: 'chongqing',
+      name: 'Chongqing',
+      country: 'China',
+      title: 'Hongyadong, Raffles City & 8D Mountain Rail',
+      scripts: [
+        'worlds/chongqing/map-config.js?v=1.0.0',
+        'worlds/chongqing/sprites.js?v=1.0.0',
+        'worlds/chongqing/backdrop.js?v=1.0.0',
+        'worlds/chongqing/effects.js?v=1.0.0'
       ]
     },
     {
@@ -32,6 +82,18 @@
         'worlds/seoul/sprites.js?v=1.0.0',
         'worlds/seoul/backdrop.js?v=1.0.0',
         'worlds/seoul/effects.js?v=1.0.0'
+      ]
+    },
+    {
+      id: 'busan',
+      name: 'Busan',
+      country: 'Korea',
+      title: 'Gwangan Bridge, Haeundae & Jagalchi Harbor',
+      scripts: [
+        'worlds/busan/map-config.js?v=1.0.0',
+        'worlds/busan/sprites.js?v=1.0.0',
+        'worlds/busan/backdrop.js?v=1.0.0',
+        'worlds/busan/effects.js?v=1.0.0'
       ]
     },
     {

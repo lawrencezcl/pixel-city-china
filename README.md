@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/busan/pixel-city-busan.gif" alt="Pixel City — Busan Live 16-Bit Pixel Panorama" width="100%">
+  <img src="assets/shanghai/pixel-city-shanghai.gif" alt="Pixel City — Shanghai Live 16-Bit Pixel Panorama" width="100%">
 </p>
 
 <h1 align="center">Pixel City</h1>
@@ -9,13 +9,17 @@
 </p>
 
 <p align="center">
+  <a href="https://pixel-city-china.pages.dev">
+    <img src="https://img.shields.io/badge/Live%20Demo-pixel--city--china.pages.dev-e0587c?style=flat-square&labelColor=211914" alt="Live Demo on Cloudflare Pages">
+  </a>
   <img src="https://img.shields.io/badge/Canvas-1280%C3%97720%2016--Bit-df9a57?style=flat-square&labelColor=211914" alt="1280x720 16-Bit Canvas">
   <img src="https://img.shields.io/badge/Engine-Zero%20Dependencies-688044?style=flat-square&labelColor=211914" alt="Zero Dependencies">
   <img src="https://img.shields.io/badge/Runtime-60%20FPS%20Zero--GC-3f6a70?style=flat-square&labelColor=211914" alt="60 FPS Zero-GC">
-  <img src="https://img.shields.io/badge/Worlds-Multi--City%20Lazy%20Load-b95343?style=flat-square&labelColor=211914" alt="Multi-City Ready">
+  <img src="https://img.shields.io/badge/Worlds-11%20Cities%20Lazy%20Load-b95343?style=flat-square&labelColor=211914" alt="11 World Cities Ready">
 </p>
 
 <p align="center">
+  <a href="https://pixel-city-china.pages.dev">Live Demo</a> ·
   <a href="#featured-cities">Featured Cities</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -30,18 +34,54 @@
 
 Every building facade, tiled roof, neon signboard, water reflection, moving vehicle, festival stage, and strolling citizen is synthesized at runtime through a city-agnostic engine and modular world packs loaded lazily on demand.
 
+> **Live Interactive Demo**: Explore all 11 cities — spotlighting **China's Top 5 Mega-Cities** (`Shanghai`, `Beijing`, `Shenzhen`, `Guangzhou`, `Chongqing`) — at **[https://pixel-city-china.pages.dev](https://pixel-city-china.pages.dev)**.
+
 ---
 
 ## Featured Cities
 
+### China's Top 5 Mega-Cities & International Panoramas
+
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="assets/busan/pixel-city-busan.gif">
-        <img src="assets/busan/pixel-city-busan.png" alt="Pixel City — Busan, South Korea" width="100%">
+      <a href="assets/shanghai/pixel-city-shanghai.gif">
+        <img src="assets/shanghai/pixel-city-shanghai.png" alt="Pixel City — Shanghai, China" width="100%">
       </a><br>
-      <strong>Busan, South Korea</strong><br>
-      <a href="assets/busan/pixel-city-busan.gif">Animated GIF</a> · <a href="assets/busan/pixel-city-busan-25s.mp4">25s 720p Video</a>
+      <strong>Shanghai, China</strong><br>
+      <a href="assets/shanghai/pixel-city-shanghai.gif">Animated GIF</a> · <a href="assets/shanghai/pixel-city-shanghai.png">1280×720 PNG</a>
+    </td>
+    <td align="center" width="50%">
+      <a href="assets/beijing/pixel-city-beijing.gif">
+        <img src="assets/beijing/pixel-city-beijing.png" alt="Pixel City — Beijing, China" width="100%">
+      </a><br>
+      <strong>Beijing, China</strong><br>
+      <a href="assets/beijing/pixel-city-beijing.gif">Animated GIF</a> · <a href="assets/beijing/pixel-city-beijing.png">1280×720 PNG</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="assets/shenzhen/pixel-city-shenzhen.gif">
+        <img src="assets/shenzhen/pixel-city-shenzhen.png" alt="Pixel City — Shenzhen, China" width="100%">
+      </a><br>
+      <strong>Shenzhen, China</strong><br>
+      <a href="assets/shenzhen/pixel-city-shenzhen.gif">Animated GIF</a> · <a href="assets/shenzhen/pixel-city-shenzhen.png">1280×720 PNG</a>
+    </td>
+    <td align="center" width="50%">
+      <a href="assets/guangzhou/pixel-city-guangzhou.gif">
+        <img src="assets/guangzhou/pixel-city-guangzhou.png" alt="Pixel City — Guangzhou, China" width="100%">
+      </a><br>
+      <strong>Guangzhou, China</strong><br>
+      <a href="assets/guangzhou/pixel-city-guangzhou.gif">Animated GIF</a> · <a href="assets/guangzhou/pixel-city-guangzhou.png">1280×720 PNG</a> · <a href="assets/guangzhou/pixel-city-guangzhou-25s.mp4">25s 720p Video</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="assets/chongqing/pixel-city-chongqing.gif">
+        <img src="assets/chongqing/pixel-city-chongqing.png" alt="Pixel City — Chongqing, China" width="100%">
+      </a><br>
+      <strong>Chongqing, China</strong><br>
+      <a href="assets/chongqing/pixel-city-chongqing.gif">Animated GIF</a> · <a href="assets/chongqing/pixel-city-chongqing.png">1280×720 PNG</a>
     </td>
     <td align="center" width="50%">
       <a href="assets/seoul/pixel-city-seoul.gif">
@@ -53,12 +93,21 @@ Every building facade, tiled roof, neon signboard, water reflection, moving vehi
   </tr>
   <tr>
     <td align="center" width="50%">
+      <a href="assets/busan/pixel-city-busan.gif">
+        <img src="assets/busan/pixel-city-busan.png" alt="Pixel City — Busan, South Korea" width="100%">
+      </a><br>
+      <strong>Busan, South Korea</strong><br>
+      <a href="assets/busan/pixel-city-busan.gif">Animated GIF</a> · <a href="assets/busan/pixel-city-busan-25s.mp4">25s 720p Video</a>
+    </td>
+    <td align="center" width="50%">
       <a href="assets/napoli/pixel-city-napoli.gif">
         <img src="assets/napoli/pixel-city-napoli.png" alt="Pixel City — Napoli, Italy" width="100%">
       </a><br>
       <strong>Napoli, Italy</strong><br>
       <a href="assets/napoli/pixel-city-napoli.gif">Animated GIF</a> · <a href="assets/napoli/pixel-city-napoli-25s.mp4">25s 720p Video</a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="50%">
       <a href="assets/bang-bao/pixel-city-bang-bao.gif">
         <img src="assets/bang-bao/pixel-city-bang-bao.png" alt="Pixel City — Bang Bao, Koh Chang, Thailand" width="100%">
@@ -66,8 +115,6 @@ Every building facade, tiled roof, neon signboard, water reflection, moving vehi
       <strong>Bang Bao, Koh Chang, Thailand</strong><br>
       <a href="assets/bang-bao/pixel-city-bang-bao.gif">Animated GIF</a> · <a href="assets/bang-bao/pixel-city-bang-bao-25s.mp4">25s 720p Video</a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="50%">
       <a href="assets/preikestolen/pixel-city-preikestolen.gif">
         <img src="assets/preikestolen/pixel-city-preikestolen.png" alt="Pixel City — Preikestolen, Norway" width="100%">
@@ -75,6 +122,8 @@ Every building facade, tiled roof, neon signboard, water reflection, moving vehi
       <strong>Preikestolen, Norway</strong><br>
       <a href="assets/preikestolen/pixel-city-preikestolen.gif">Animated GIF</a> · <a href="assets/preikestolen/pixel-city-preikestolen-25s.mp4">25s 720p Video</a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="50%">
       <a href="assets/niagara/pixel-city-niagara.gif">
         <img src="assets/niagara/pixel-city-niagara.png" alt="Pixel City — Niagara Falls, Canada / USA" width="100%">
@@ -82,6 +131,7 @@ Every building facade, tiled roof, neon signboard, water reflection, moving vehi
       <strong>Niagara Falls, Canada / USA</strong><br>
       <a href="assets/niagara/pixel-city-niagara.gif">Animated GIF</a> · <a href="assets/niagara/pixel-city-niagara-25s.mp4">25s 720p Video</a>
     </td>
+    <td width="50%"></td>
   </tr>
 </table>
 
@@ -89,7 +139,7 @@ Every building facade, tiled roof, neon signboard, water reflection, moving vehi
 
 ## Quick Start
 
-Pixel City runs natively in any modern browser using Vanilla JavaScript, HTML5 Canvas, and CSS — no npm install, bundler, or build pipeline required.
+Play the live deployment immediately at **[https://pixel-city-china.pages.dev](https://pixel-city-china.pages.dev)**, or run locally in any modern browser using Vanilla JavaScript, HTML5 Canvas, and CSS — no npm install, bundler, or build pipeline required.
 
 ```bash
 # Serve locally with Python 3
@@ -99,7 +149,7 @@ python -m http.server 8080
 npx serve .
 ```
 
-Open `http://localhost:8080` to explore. To deploy, upload the repository root directly to **GitHub Pages**, **Netlify**, **Vercel**, or **Cloudflare Pages**.
+Open `http://localhost:8080` to explore. To deploy, upload the repository root directly to **Cloudflare Pages**, **GitHub Pages**, **Netlify**, or **Vercel**.
 
 ---
 
@@ -128,8 +178,13 @@ pixel-city/
 ├── assets/
 │   ├── favicon.svg             # 16×16 pixel-art SVG favicon
 │   ├── social-preview.png      # 1280×640 GitHub repository social preview
-│   ├── busan/                  # Busan overview media (GIF, PNG, 25s MP4)
+│   ├── shanghai/               # Shanghai overview media (GIF, PNG)
+│   ├── beijing/                # Beijing overview media (GIF, PNG)
+│   ├── shenzhen/               # Shenzhen overview media (GIF, PNG)
+│   ├── guangzhou/              # Guangzhou overview media (GIF, PNG, 25s MP4)
+│   ├── chongqing/              # Chongqing overview media (GIF, PNG)
 │   ├── seoul/                  # Seoul overview media (GIF, PNG, 25s MP4)
+│   ├── busan/                  # Busan overview media (GIF, PNG, 25s MP4)
 │   ├── napoli/                 # Napoli overview media (GIF, PNG, 25s MP4)
 │   ├── bang-bao/               # Bang Bao overview media (GIF, PNG, 25s MP4)
 │   ├── preikestolen/           # Preikestolen overview media (GIF, PNG, 25s MP4)
@@ -151,8 +206,13 @@ pixel-city/
 │       └── foliage-kit.js      # Conifers, cypress, maple, ginkgo, broadleaf, pine & palm trees
 ├── worlds/
 │   ├── manifest.js             # Lightweight world catalog for O(1) lazy loading
-│   ├── busan/                  # Busan world pack (reference-image coastal panorama)
+│   ├── shanghai/               # Shanghai world pack (Bund, Lujiazui & Shikumen panorama)
+│   ├── beijing/                # Beijing world pack (Forbidden City, Great Wall & Hutong panorama)
+│   ├── shenzhen/               # Shenzhen world pack (Ping An, Shenzhen Bay & Tech Hub panorama)
+│   ├── guangzhou/              # Guangzhou world pack (config, sprites, 3-pass backdrop, live effects)
+│   ├── chongqing/              # Chongqing world pack (Hongyadong, Raffles City & 8D Mountain Rail)
 │   ├── seoul/                  # Seoul world pack (config, sprites, 3-pass backdrop, live effects)
+│   ├── busan/                  # Busan world pack (reference-image coastal panorama)
 │   ├── napoli/                 # Napoli world pack (config, sprites, backdrop, live racing effects)
 │   ├── bang-bao/               # Bang Bao, Koh Chang world pack (tropical stilt pier & lagoon panorama)
 │   ├── preikestolen/           # Preikestolen, Norway world pack (Pulpit Rock & Lysefjord panorama)
