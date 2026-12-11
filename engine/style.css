@@ -150,13 +150,15 @@ body {
   justify-self: start;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
   gap: 6px;
 }
 
 .hud-city-wrap {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   height: 28px;
   background-color: #291f18;
   border: 1px solid var(--ui-border-inner);
@@ -218,6 +220,9 @@ body {
 .zone-panel {
   display: inline-flex;
   align-items: center;
+  max-width: 210px;
+  min-width: 0;
+  overflow: hidden;
   height: 28px;
   padding: 0 11px;
   gap: 7px;
@@ -228,6 +233,12 @@ body {
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
+}
+
+#hud-zone-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hud-dot {
